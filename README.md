@@ -4,15 +4,46 @@
 [![rank](https://make.fun/badge/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae/dankurniaone/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae/rank.svg)](https://make.fun/bounty/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae)
 [![reward](https://make.fun/badge/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae/dankurniaone/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae/reward.svg)](https://make.fun/bounty/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae)
 
-A Siamese cat sits on a rug and looks straight up at the camera. Right in front of its paws, an orange coffee cup lies on its side and beans spill across the rug. The cat has nothing to say about any of it.
+Bounty: https://make.fun/bounty/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae
 
-This entry is a composite of two real photographs. It was not made with an image generation model, and nothing in the picture was drawn. I cut the cup and the spilled beans out of one photo, placed them on the rug in the cat photo, matched the scale so both parts read from the same overhead angle, and added a soft shadow under the saucer and beans so they sit on the rug instead of floating over it.
+One picture, no words. A grey tabby sits up straight next to a flowerpot
+that is very much on its side. The plant has flopped out, soil is spread
+across the floor, and a trail of muddy paw prints walks straight from the
+pot to the cat. One paw is still raised. There is a leaf on its head.
+The cat is looking at the ceiling.
 
-`main.py` uses only the Python standard library. It copies the finished `entry.png` next to it into the output folder the grader asks for.
+The scene is staged wide and plain on purpose, so the joke still reads
+when the picture is shrunk to a thumbnail. Big cat, big pot, dark soil
+on a pale floor, nothing else competing for attention.
 
-## Photo sources
+## How the image was made
 
-- Cat: "Siamese cat sitting" by chexov from Brussels, Belgium, licensed CC BY 2.0. Source: https://commons.wikimedia.org/wiki/File:Siamese_cat_sitting.jpg
-- Cup and beans: "Coffee beans spilling out of a cup" by Christoph, licensed CC0 1.0. Source: https://commons.wikimedia.org/wiki/File:Coffee_beans_spilling_out_of_a_cup.jpg
+This is a photo collage assembled locally with Pillow. It is not an
+AI-generated image. The cat and the plant leaves are real photographs
+from Wikimedia Commons, cut out and composited onto a painted room. The
+overturned pot, soil spill, and paw-print trail were drawn and textured
+in Pillow, using colour sampled from the plant photo.
 
-Both photos were cropped and combined for this entry. The cat photo is shared here under the same CC BY 2.0 terms as the original.
+Photo credits:
+
+- Cat: "EUR cat transparent.png" by Heikki Siltala (catza.net), via
+  Wikimedia Commons, CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:EUR_cat_transparent.png
+- Plant leaves and terracotta colour: "Epipremnum aureum (Marble Queen)
+  houseplant (cropped).png" by Spnq, via Wikimedia Commons, CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:Epipremnum_aureum_(Marble_Queen)_houseplant_(cropped).png
+
+Both photos are used under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0), and the collage that
+contains them is shared under the same terms for those parts. The code
+in this repo is MIT, see LICENSE.
+
+## Running it
+
+`main.py` uses only the Python standard library. It copies the committed
+`entry.png` (1024 by 1024) to `entry.png` inside `MAKEFUN_OUTPUT_DIR`
+when that variable is set, and also tries `/output` and `./output`.
+
+```
+python3 main.py
+```

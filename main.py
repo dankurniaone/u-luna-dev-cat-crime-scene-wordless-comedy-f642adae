@@ -1,71 +1,58 @@
-"""Copy the finished cat crime scene picture to the output folder.
+"""Copy the committed entry image to wherever the grader expects it.
 
-The picture itself is a composite of freely licensed photographs.
-This script only places entry.png where the grader expects it.
+The picture itself is a photo collage built ahead of time (see README for
+credits). This script only has to land it as entry.png, so it sticks to
+the standard library and tries each output location in turn.
 """
 
 import os
 import shutil
-import sys
+from pathlib import Path
 
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-MAX_ENTRY_BYTES = 1024 * 1024
-
-
-def candidate_dirs():
+def destinations():
     seen = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    candidates = []
     if env_dir:
-        seen.append(env_dir)
-    seen.append("/output")
-    seen.append(os.path.join(os.getcwd(), "output"))
-    unique = []
-    for folder in seen:
-        resolved = os.path.abspath(folder)
-        if resolved not in unique:
-            unique.append(resolved)
-    return unique
+        candidates.append(Path(env_dir) / "entry.png")
+    candidates.append(Path("/output/entry.png"))
+    candidates.append(Path.cwd() / "output" / "entry.png")
+    for path in candidates:
+        if path not in seen:
+            seen.append(path)
+    return seen
 
 
-def validate_source(source):
-    size = os.path.getsize(source)
-    if size == 0 or size > MAX_ENTRY_BYTES:
-        return "entry.png size %d is outside the 1 byte to 1 MiB limit" % size
-    with open(source, "rb") as handle:
-        header = handle.read(len(PNG_SIGNATURE))
-    if header != PNG_SIGNATURE:
-        return "entry.png does not start with a PNG signature"
-    return None
+def check_source(source):
+    # The gate wants a whole PNG of at most 1 MiB. Catch a truncated or
+    # swapped asset here rather than copying something unjudgeable.
+    data = source.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise SystemExit(f"committed image is not a PNG: {source}")
+    if len(data) > 1_048_576:
+        raise SystemExit(f"committed image is over 1 MiB: {len(data)} bytes")
+    return len(data)
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    source = os.path.join(here, "entry.png")
-    if not os.path.isfile(source):
-        print("entry.png missing next to main.py", file=sys.stderr)
-        return 1
-    problem = validate_source(source)
-    if problem:
-        print(problem, file=sys.stderr)
-        return 1
+    source = Path(__file__).resolve().parent / "entry.png"
+    if not source.is_file():
+        raise SystemExit(f"missing committed image: {source}")
+    size = check_source(source)
     written = []
-    for folder in candidate_dirs():
+    for target in destinations():
         try:
-            os.makedirs(folder, exist_ok=True)
-            target = os.path.join(folder, "entry.png")
-            if os.path.abspath(target) != os.path.abspath(source):
-                shutil.copyfile(source, target)
-            if os.path.getsize(target) == os.path.getsize(source):
-                written.append(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            written.append(str(target))
         except OSError:
             continue
-    if written:
-        print("entry.png written to " + ", ".join(written))
-        return 0
-    print("no output folder was writable", file=sys.stderr)
-    return 1
+    if not written:
+        raise SystemExit("could not write entry.png to any output location")
+    for path in written:
+        print(f"wrote {path} ({size} bytes)")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
