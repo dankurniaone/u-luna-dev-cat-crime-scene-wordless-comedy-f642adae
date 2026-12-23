@@ -9,6 +9,10 @@ import shutil
 import sys
 
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+MAX_ENTRY_BYTES = 1024 * 1024
+
+
 def candidate_dirs():
     seen = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
@@ -16,7 +20,23 @@ def candidate_dirs():
         seen.append(env_dir)
     seen.append("/output")
     seen.append(os.path.join(os.getcwd(), "output"))
-    return seen
+    unique = []
+    for folder in seen:
+        resolved = os.path.abspath(folder)
+        if resolved not in unique:
+            unique.append(resolved)
+    return unique
+
+
+def validate_source(source):
+    size = os.path.getsize(source)
+    if size == 0 or size > MAX_ENTRY_BYTES:
+        return "entry.png size %d is outside the 1 byte to 1 MiB limit" % size
+    with open(source, "rb") as handle:
+        header = handle.read(len(PNG_SIGNATURE))
+    if header != PNG_SIGNATURE:
+        return "entry.png does not start with a PNG signature"
+    return None
 
 
 def main():
@@ -24,6 +44,10 @@ def main():
     source = os.path.join(here, "entry.png")
     if not os.path.isfile(source):
         print("entry.png missing next to main.py", file=sys.stderr)
+        return 1
+    problem = validate_source(source)
+    if problem:
+        print(problem, file=sys.stderr)
         return 1
     written = []
     for folder in candidate_dirs():
