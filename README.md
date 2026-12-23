@@ -8,13 +8,16 @@ Bounty: https://make.fun/bounty/u-luna-dev-cat-crime-scene-wordless-comedy-f642a
 
 One picture, no words. A grey tabby sits up straight next to a flowerpot
 that is very much on its side. The plant has flopped out, soil is spread
-across the floor, and a trail of muddy paw prints walks straight from the
-pot to the cat. One paw is still raised. There is a leaf on its head.
-The cat is looking at the ceiling.
+across the floor, and a trail of big muddy paw prints marches out of the
+spill, across the foreground, and stops at the cat's feet. One paw is
+still raised. There is a leaf on its head. The cat is looking at the
+ceiling.
 
-The scene is staged wide and plain on purpose, so the joke still reads
-when the picture is shrunk to a thumbnail. Big cat, big pot, dark soil
-on a pale floor, nothing else competing for attention.
+The scene is staged tight on purpose: the cat fills most of the frame
+height and the pot is cropped in close beside it, so the joke still
+reads when the picture is shrunk to a thumbnail. Big cat, big pot, dark
+soil and paw prints on a pale floor, nothing else competing for
+attention.
 
 ## How the image was made
 

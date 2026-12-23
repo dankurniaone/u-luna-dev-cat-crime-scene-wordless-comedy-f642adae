@@ -1,58 +1,91 @@
-"""Copy the committed entry image to wherever the grader expects it.
+#!/usr/bin/env python3
+"""Deliver the finished wordless-comedy picture.
 
-The picture itself is a photo collage built ahead of time (see README for
-credits). This script only has to land it as entry.png, so it sticks to
-the standard library and tries each output location in turn.
+The artwork itself is committed next to this script as ``entry.png``.
+Running the script simply places a copy wherever the caller expects to
+collect it, so the picture can be picked up without any image library
+or other third-party package being installed.
 """
 
 import os
 import shutil
+import struct
+import sys
 from pathlib import Path
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+EXPECTED_SIZE = (1024, 1024)
 
-def destinations():
-    seen = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    candidates = []
+
+def check_picture(path):
+    """Return an error string unless *path* is the expected PNG.
+
+    Only the signature and the IHDR width/height are read, which is
+    enough to catch a truncated or wrong file before it is delivered.
+    """
+    try:
+        with path.open("rb") as handle:
+            header = handle.read(24)
+    except OSError as exc:
+        return f"cannot read {path}: {exc}"
+    if len(header) < 24 or not header.startswith(PNG_SIGNATURE):
+        return f"{path} is not a PNG file"
+    if header[12:16] != b"IHDR":
+        return f"{path} has no IHDR chunk where one belongs"
+    width, height = struct.unpack(">II", header[16:24])
+    if (width, height) != EXPECTED_SIZE:
+        return (f"{path} is {width}x{height}, "
+                f"expected {EXPECTED_SIZE[0]}x{EXPECTED_SIZE[1]}")
+    return None
+
+
+def candidate_folders():
+    """Yield output folders in order of preference, without repeats."""
+    seen = set()
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    options = []
     if env_dir:
-        candidates.append(Path(env_dir) / "entry.png")
-    candidates.append(Path("/output/entry.png"))
-    candidates.append(Path.cwd() / "output" / "entry.png")
-    for path in candidates:
-        if path not in seen:
-            seen.append(path)
-    return seen
-
-
-def check_source(source):
-    # The gate wants a whole PNG of at most 1 MiB. Catch a truncated or
-    # swapped asset here rather than copying something unjudgeable.
-    data = source.read_bytes()
-    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise SystemExit(f"committed image is not a PNG: {source}")
-    if len(data) > 1_048_576:
-        raise SystemExit(f"committed image is over 1 MiB: {len(data)} bytes")
-    return len(data)
+        options.append(Path(env_dir))
+    options.append(Path("/output"))
+    options.append(Path("./output"))
+    for folder in options:
+        key = str(folder)
+        if key not in seen:
+            seen.add(key)
+            yield folder
 
 
 def main():
-    source = Path(__file__).resolve().parent / "entry.png"
+    here = Path(__file__).resolve().parent
+    source = here / "entry.png"
     if not source.is_file():
-        raise SystemExit(f"missing committed image: {source}")
-    size = check_source(source)
-    written = []
-    for target in destinations():
+        print(f"entry.png not found beside main.py: {source}", file=sys.stderr)
+        return 1
+    problem = check_picture(source)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 1
+
+    delivered = []
+    for folder in candidate_folders():
         try:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
-            written.append(str(target))
-        except OSError:
-            continue
-    if not written:
-        raise SystemExit("could not write entry.png to any output location")
-    for path in written:
-        print(f"wrote {path} ({size} bytes)")
+            folder.mkdir(parents=True, exist_ok=True)
+            target = folder / "entry.png"
+            if target.resolve() != source.resolve():
+                shutil.copyfile(source, target)
+            delivered.append(str(target))
+        except OSError as exc:
+            # A read-only or missing mount should not stop the other
+            # locations from receiving the picture.
+            print(f"could not write to {folder}: {exc}", file=sys.stderr)
+
+    if not delivered:
+        print("no output folder was writable", file=sys.stderr)
+        return 1
+    for path in delivered:
+        print(path)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
