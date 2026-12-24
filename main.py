@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Deliver the finished wordless-comedy picture.
 
-The artwork itself is committed next to this script as ``entry.png``.
+The artwork is a wide 1920x1080 scene: tipped fishbowl, numbered
+evidence markers, a paw-print trail, and the cat caught with the
+fish's tail in its mouth. It is committed next to this script as
+``entry.png``.
 Running the script simply places a copy wherever the caller expects to
 collect it, so the picture can be picked up without any image library
 or other third-party package being installed.
@@ -14,7 +17,7 @@ import sys
 from pathlib import Path
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-EXPECTED_SIZE = (1024, 1024)
+EXPECTED_SIZE = (1920, 1080)
 
 
 def check_picture(path):
